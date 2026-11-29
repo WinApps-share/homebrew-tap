@@ -1,9 +1,9 @@
 cask "cherry-studio" do
   arch arm: "arm64", intel: "x64"
 
-  version "2.2.3"
-  sha256 arm:   "afa9c479997a3c28b5a8a79d5dff71bd38f0d2d662dce6093aee642ccbaafae3",
-         intel: "f57be2cf11029ed7a457da4e42d01de3a5be106aea5b3cdd52c6237a5d3f22f5"
+  version "2.2.5"
+  sha256 arm:   "dd2168930cbbf0fd64ff60dc9061b0640ad1c33b41d4f56c6301905e0424b577",
+         intel: "e3d282d78269b54986d21effe0fafd4218a31531cdc1283e212226b56c1c6017"
 
   url "https://github.com/CherryHQ/cherry-studio/releases/download/v#{version}/Cherry-Studio-#{version}-mac-#{arch}.dmg"
   name "Cherry Studio"
