@@ -1,6 +1,6 @@
 cask "proxypin" do
-  version "1.4.0"
-  sha256 "abeddc4276f7b8d127e486b2a18384c8615e04708f6db0f18a83fc822d55d761"
+  version "1.4.1"
+  sha256 "bc3efba946c7253b026ab146ce2d5091e6249f0c15d5e096d7019cd2bee2b2ff"
 
   url "https://github.com/wanghongenpin/proxypin/releases/download/v#{version}/proxypin-macos-#{version}.dmg"
   name "ProxyPin"
