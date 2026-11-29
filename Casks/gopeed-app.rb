@@ -1,9 +1,9 @@
 cask "gopeed-app" do
   arch arm: "arm64", intel: "amd64"
 
-  version "1.9.3"
-  sha256 arm:   "7e1b6c8e9270d99e0d0238efbd53072b58847ffd71d13c3cc8cf203f99c4769e",
-         intel: "fdb6be465be15765c953731e83c48a9e2bb3edf0eff3acd3162b80f94df30cac"
+  version "2.0.0"
+  sha256 arm:   "f82fc70fbbe7c36079d4a43a5f0a2f17345e5f3a55a4a2a7c6ac5964551c2ffd",
+         intel: "8a248934f3a432cc42a2c3c56eaf76950d5f3c287f37b32d2a5725722a3c6165"
 
   url "https://github.com/GopeedLab/gopeed/releases/download/v#{version}/Gopeed-v#{version}-macos-#{arch}.dmg"
   name "Gopeed"
@@ -15,7 +15,7 @@ cask "gopeed-app" do
     strategy :github_latest
   end
 
-  depends_on :macos
+  depends_on macos: :ventura
 
   app "Gopeed.app"
 
