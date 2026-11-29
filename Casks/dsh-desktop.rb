@@ -1,8 +1,11 @@
 cask "dsh-desktop" do
-  version "2.0.23"
-  sha256 "15b3fcf5b0e042b3b44bdec49f45ae1f4af83c56867e44050d411bd972253e7c"
+  arch arm: "arm64", intel: "x64"
 
-  url "https://github.com/anywhere-labs/dsh-desktop/releases/download/v#{version}-next/DSH-NEXT-#{version}-next-universal.dmg"
+  version "2.0.24"
+  sha256 arm:   "059e312fab4b157b73a78c935ece9abbb345203595903c309ad7f36d569261c8",
+         intel: "126514db183d566598def11c5e6bf8ba6724a92cef295130282e07e4348a9205"
+
+  url "https://github.com/anywhere-labs/dsh-desktop/releases/download/v#{version}-next/DSH-NEXT-#{version}-next-#{arch}.dmg"
   name "DeepSeek Desktop"
   desc "第三方 DeepSeek Desktop 客户端"
   homepage "https://github.com/anywhere-labs/dsh-desktop"
