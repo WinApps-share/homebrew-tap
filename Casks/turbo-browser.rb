@@ -1,6 +1,6 @@
 cask "turbo-browser" do
-  version "156.0.8078.86"
-  sha256 "8194af03389aced1db8f0231c76fff1dcb5e486231fd18eb8b138c01a09a9a79"
+  version "158.0.8127.89"
+  sha256 "f3fc4091bb7a4bb6aa58ae165a1cf4b83557fb97e1590a4b782afa7640bd842e"
 
   url "https://github.com/tbrowser/Turbo-Browser/releases/download/#{version}/TurboSetup_#{version}.dmg"
   name "Turbo Browser"
