@@ -1,6 +1,6 @@
 cask "sideloadly" do
-  version "0.71.0"
-  sha256 "99c04e68678620378a16e791350eed81aba759590ba4dc9b808f2e088465b46e"
+  version "0.80.0"
+  sha256 "c6eed83d4de4446389f6e3d4537007e757888cdb5c7763ad3cbcc7227225d470"
 
   url "https://sideloadly.io/SideloadlySetup.dmg?version=#{version}"
   name "Sideloadly"
