@@ -1,6 +1,6 @@
 cask "nextai-translator" do
-  version "0.6.60"
-  sha256 "475394277ffd97e268039e9d1691912af1df1df4220264c270d8c10c0adb3f29"
+  version "0.6.64"
+  sha256 "b96c654e1d3dc9cb5c71f99da29b1944bc3b5a1ce3654b8e022662c054ea754e"
 
   url "https://github.com/nextai-translator/nextai-translator/releases/download/v#{version}/NextAI.Translator_#{version}_aarch64.dmg"
   name "NextAI Translator"
