@@ -1,9 +1,9 @@
 cask "unigetui" do
   arch arm: "arm64", intel: "x64"
 
-  version "2026.3.4"
-  sha256 arm:   "0b4873efbf9e2b302638a0eeaddaf3f8f827285a9b6760cc6ec4178bab923fdb",
-         intel: "a4e277c8d8ec5debf064043b5716e5048f2c1b9c904a25cde120ccb566d82f75"
+  version "2026.3.6"
+  sha256 arm:   "e204d9fb7ac5c3636385601aaef90c82729f79883770f5c59a0472d2519d83f5",
+         intel: "17f4686646410a8e00343d8cf64d933ded15a1aa221aad76ac9aea7be218b291"
 
   url "https://github.com/Devolutions/UniGetUI/releases/download/v#{version}/UniGetUI.macos-#{arch}.dmg",
       verified: "github.com/Devolutions/UniGetUI/"
