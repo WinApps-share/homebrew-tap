@@ -1,9 +1,9 @@
 cask "drawio-desktop" do
   arch arm: "arm64", intel: "x64"
 
-  version "32.7.4"
-  sha256 arm:   "b0ba01224cdc4817ebf218d73b2a45ff3569f8c9135ad422c5157655062900b3",
-         intel: "ff7de8cf1cfe64e39683d042dfbb1677fd39463a304adfb6c86681dc253d7453"
+  version "32.8.0"
+  sha256 arm:   "8281abc30a2c7d02ce116b4339e5d542a51a81595f29c415d89e937c63de5303",
+         intel: "8a929d0bedab633783e845ab5ad8d6584d47a39227b1e94a91ed6b84b2a804e3"
 
   url "https://github.com/jgraph/drawio-desktop/releases/download/v#{version}/draw.io-#{arch}-#{version}.dmg"
   name "draw.io"
