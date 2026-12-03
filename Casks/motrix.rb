@@ -1,9 +1,9 @@
 cask "motrix" do
   arch arm: "arm64", intel: "x64"
 
-  version "2.5.1"
-  sha256 arm:   "822c3250f7955996db76e80fa653ee9404953056a183e50e3293bf36c19c18f2",
-         intel: "c4acdacdc12f0d8eff5fb446ee61aec2546b568f3562326c30efe372c119b8ed"
+  version "2.5.2"
+  sha256 arm:   "48ce1359fc5386b0b15887609875eae30c881a8729b7682d18b1a7b30b9055aa",
+         intel: "0141f5115d6e8e02286bca4fd09bae93b8fe68fe80505a302e8bcc791194b7d3"
 
   url "https://github.com/agalwood/Motrix/releases/download/v#{version}/Motrix-#{version}-#{arch}.dmg"
   name "Motrix"
