@@ -1,5 +1,5 @@
 cask "mister-download-manager" do
-  arch arm: "arm64", intel: "X86_64"
+  arch arm: "arm64", intel: "x86_64"
 
   version "0.5.2"
   sha256 arm:   "0217160ba08f56c5dad07642508828f259fcc283ed0b930514af712cf01aeea6",
@@ -23,9 +23,9 @@ cask "mister-download-manager" do
   uninstall quit: "io.github.anefzaoui.misterdownloadmanager"
 
   zap trash: [
-    "/Users/ayong/Library/Application Scripts/io.github.anefzaoui.misterdownloadmanager.safari",
-    "/Users/ayong/Library/Application Support/misterdownloadmanager",
-    "/Users/ayong/Library/Containers/io.github.anefzaoui.misterdownloadmanager.safari",
-    "/Users/ayong/Library/Preferences/io.github.anefzaoui.misterdownloadmanager.plist",
+    "~/Library/Application Scripts/io.github.anefzaoui.misterdownloadmanager.safari",
+    "~/Library/Application Support/misterdownloadmanager",
+    "~/Library/Containers/io.github.anefzaoui.misterdownloadmanager.safari",
+    "~/Library/Preferences/io.github.anefzaoui.misterdownloadmanager.plist",
   ]
 end
