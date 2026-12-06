@@ -1,6 +1,6 @@
 cask "photocraft" do
-  version "0.23.1"
-  sha256 "606a52917188c65dc71709781180a0e3244e0f3b7f40b2f5b80170e87364420d"
+  version "0.24.1"
+  sha256 "42f821625362b33d9c8877e8af6602efc8af1ba912963dbe8dc0b168c262310d"
 
   url "https://github.com/storytold/photocraft/releases/download/v#{version}/photocraft-#{version}-macos-universal.dmg"
   name "PhotoCraft"
