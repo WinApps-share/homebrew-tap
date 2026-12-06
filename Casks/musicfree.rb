@@ -20,8 +20,8 @@ cask "musicfree" do
   app "MusicFree.app"
 
   zap trash: [
-    "/Users/ayong/Library/Application Support/MusicFree",
-    "/Users/ayong/Library/Logs/MusicFree",
-    "/Users/ayong/Library/Preferences/fun.upup.musicfree.plist",
+    "~/Library/Application Support/MusicFree",
+    "~/Library/Logs/MusicFree",
+    "~/Library/Preferences/fun.upup.musicfree.plist",
   ]
 end
