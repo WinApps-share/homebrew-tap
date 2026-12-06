@@ -1,9 +1,9 @@
 cask "musicfree" do
   arch arm: "arm64", intel: "x64"
 
-  version "0.0.8"
-  sha256 arm:   "f91551ac7119a121b34ddf86d49d59aea7b1084b25d919fae807b780fe1bd49b",
-         intel: "98755f4740116c0b365ea7f64532780e59d84b09d3f3fcce73be4a45bc0cef23"
+  version "1.0.0"
+  sha256 arm:   "0a9bdd6928168af5a76f11a0b1030a37c9b895ef8bab98039227981b8a3c887a",
+         intel: "0cb1c43fca402fb73d00a58f4dba7049343ccba4755ebcb0bd2f89d176f23f67"
 
   url "https://github.com/maotoumao/MusicFreeDesktop/releases/download/v#{version}/MusicFree-#{version}-darwin-#{arch}.dmg"
   name "MusicFree"
@@ -15,7 +15,7 @@ cask "musicfree" do
     strategy :github_latest
   end
 
-  depends_on macos: :big_sur
+  depends_on macos: :ventura
 
   app "MusicFree.app"
 
