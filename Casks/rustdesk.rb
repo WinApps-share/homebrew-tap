@@ -1,9 +1,9 @@
 cask "rustdesk" do
   arch arm: "aarch64", intel: "x86_64"
 
-  version "1.5.3"
-  sha256 arm:   "e6d30fa1633d772c48935907c208ca4e555a856fb2038af3aaa87a327c29360b",
-         intel: "74d06e6b2e273a128e8d36313e30d47db2063f453a4235ed4d9e5cdfdf9be538"
+  version "1.5.4"
+  sha256 arm:   "efac60042299af7e924c2fb0f1139cfee94bce05bd5e073a2e7cbc423af598ab",
+         intel: "cfeeefec7576a4a2c2ab1d438edbb83060121c5c35db462de021a938873a0a00"
 
   url "https://github.com/rustdesk/rustdesk/releases/download/#{version}/rustdesk-#{version}-#{arch}.dmg",
       verified: "github.com/rustdesk/rustdesk/"
