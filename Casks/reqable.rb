@@ -1,9 +1,9 @@
 cask "reqable" do
   arch arm: "arm64", intel: "x86_64"
 
-  version "3.3.18"
-  sha256 arm:   "aa7dc80dbb314bc120064ce7387141fdf48fd5f414ab05c0097d3c7a8396a23a",
-         intel: "376ee609ef3afa20dd0eaa47a204f47877c906b0a9f4e6fcfc463e8f05fc45cc"
+  version "3.3.19"
+  sha256 arm:   "5c601e49a68f31f464c78b26dad55bdfe9f7640c72709d67ce8b31bad97d91c4",
+         intel: "3ffc2787e5114cdfdc9aefc752c4cef0a6cf4910299a93486541b40a7154531f"
 
   url "https://github.com/reqable/reqable-app/releases/download/#{version}/reqable-app-macos-#{arch}.dmg",
       verified: "github.com/reqable/reqable-app/"
