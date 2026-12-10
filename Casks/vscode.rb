@@ -1,9 +1,9 @@
 cask "vscode" do
   arch arm: "arm64", intel: "x64"
 
-  version "1.149.1,b26542a094470aaf60ce086474e7ff20588b3d0f"
-  sha256 arm:   "b8dd59568eacb65b021f85c26d776a051c41d492970af041a6399161821926ef",
-         intel: "cfe16c0384d917358d43c7b5072177546ac625cf5d62546389de3096ec6c7012"
+  version "1.150.0,c1c08d4bc39acf595a956a93846b9cd257d466af"
+  sha256 arm:   "81057f06aa89c25bcc39cf131d71d3a9d8719c3e66514540b504611c1e3955bb",
+         intel: "c667e56256aec29a28c2b756880a5c4b9be22e7a9e2a71aca4660029f0011c2d"
 
   url "https://vscode.download.prss.microsoft.com/dbazure/download/stable/#{version.csv.second}/VSCode-darwin-#{arch}.dmg"
   name "Microsoft Visual Studio Code"
