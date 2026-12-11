@@ -1,9 +1,9 @@
 cask "i4" do
   arch arm: "arm64", intel: "x64"
 
-  version "9.12.019"
-  sha256 arm:   "1d2f7bd7de5429d2a599b4eb29782568d82eb153c86acc406095839b4f1f209e",
-         intel: "e6f74f1a60a55bb19ff0dbbb4af3635f2e4fa1cc0252543ba9d156db22c16ce6"
+  version "9.13.005"
+  sha256 arm:   "fcdfb8a1db0cc08b8491a2fb4a592aeb8da0477a79826c2410a273d9d7d27b27",
+         intel: "58aa51394c683c50f9d0ab83ae7006eecf2dd8add4339ca07abd75e8bf629915"
 
   url "https://d-updater.i4.cn/i4tools9/download/macos/#{arch}/i4Tools_v#{version}_#{arch}.dmg",
       verified: "d-updater.i4.cn/i4tools9"
