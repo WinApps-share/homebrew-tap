@@ -1,9 +1,9 @@
 cask "dbx" do
   arch arm: "arm64", intel: "x64"
 
-  version "0.6.78"
-  sha256 arm:   "636fee894c9682fe2e134669e1b01e4fdad4d1fe14fe6b7585e9a3309c26ca7d",
-         intel: "ede787683f747fa8f271405f8ed069d07076f34bef610dbccb2ddb6c57be0f4f"
+  version "0.6.79"
+  sha256 arm:   "3b504149006446543a9b0e2742c5c7dfca0938164b6aeabaaf5c6f019cd9e255",
+         intel: "24d4cc6ed47d4a1b418a39aff392c3af3f2d93b011eb0d945e523f6097acf749"
 
   url "https://github.com/t8y2/dbx/releases/download/v#{version}/DBX_#{version}_#{arch}.dmg"
   name "DBX"
