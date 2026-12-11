@@ -1,6 +1,6 @@
 cask "downlink" do
-  version "1.3.19"
-  sha256 "3b3a8a22d58e16ae8a386aecdf62392f92ad780e1e556aa4597fd1b999d07020"
+  version "1.3.20"
+  sha256 "3e5da839a518428a791ff1f3d706f2c9af4743c5825f0a6767ff36243fc67657"
 
   url "https://github.com/007ayong/Downlink/releases/download/v#{version}/downlink-v#{version}-safari.pkg"
   name "Downlink"
