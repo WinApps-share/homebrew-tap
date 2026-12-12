@@ -1,9 +1,9 @@
 cask "ab-download-manager" do
   arch arm: "arm64", intel: "x64"
 
-  version "1.11.4"
-  sha256 arm:   "9c1c2955e2f62418441bd662b1d104e0a1b38775dd11232bb37be92ead24955d",
-         intel: "2af7835cb665bc8ed3de4584d96b340d24461f28918f38ab7482431d4be870c3"
+  version "1.12.0"
+  sha256 arm:   "0051ea99facc05ff8d1618ceb5b225f4abd0cdd102bdb664a97c9f49f124b799",
+         intel: "750ce023fdfb241a876546f8c9e0836392254ad73b306eb561aa95f5e13173f1"
 
   url "https://github.com/amir1376/ab-download-manager/releases/download/v#{version}/ABDownloadManager_#{version}_mac_#{arch}.dmg"
   name "AB Download Manager"
