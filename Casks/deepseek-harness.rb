@@ -1,8 +1,8 @@
 cask "deepseek-harness" do
-  version "0.2.3-alpha.2"
-  sha256 "8831dd5f05804afd38f9ea7a3b9bcfd8d416cfba5f94f20fd1b97062cc99ad8c"
+  version "0.3.0-rc.1"
+  sha256 "e60cc97c9bf6499ac630c98e50a96b4440e9fa6096dbf36e4198a34376d2cd43"
 
-  url "https://download.deepseek.com/dsh-desk/bin/mac-arm64/deepseek-harness-#{version}-mac-arm64.zip"
+  url "https://download.deepseek.com/dsh-desk/bin/mac-arm64/stable/deepseek-harness-#{version}-mac-arm64.zip"
   name "DeepSeek Harness"
   desc "Plugin-based AI agent desktop application"
   homepage "https://www.deepseek.com/harness/"
