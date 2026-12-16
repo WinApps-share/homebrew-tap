@@ -1,9 +1,9 @@
 cask "dsh-desktop" do
   arch arm: "arm64", intel: "x64"
 
-  version "2.0.28"
-  sha256 arm:   "3d9183adb533933e5435f6f8e3721a070528f3b2977de971cbf4cfd8f26cffbf",
-         intel: "c72875311e3e2e8f03137a4effa3e53da028b6cbe73324d9b20ae83646c65cf8"
+  version "2.0.29"
+  sha256 arm:   "e2dec8028af74dd6b0be7b42826ebdce88f2ce34d7daddba7366d0649f4fa0c2",
+         intel: "1d01cb71ce18225eafcd3d72b2adee3ec8e325632e1672199a81f4b715637524"
 
   url "https://github.com/anywhere-labs/dsh-desktop/releases/download/v#{version}-next/DSH-NEXT-#{version}-next-#{arch}.dmg"
   name "DeepSeek Desktop"
