@@ -1,6 +1,6 @@
 cask "firefox-cn" do
-  version "162.0"
-  sha256 "4c11516f63398d51877063acabf006491e88a736a7707c4976ef692df2a0de24"
+  version "162.0.1"
+  sha256 "b91c37bd376d1632d828b160ce6c73816482f73adfc944ca4323ee7e33369dcd"
 
   url "https://archive.mozilla.org/pub/firefox/releases/#{version}/mac/zh-CN/Firefox%20#{version}.dmg",
       verified: "archive.mozilla.org/pub/firefox/releases/"
