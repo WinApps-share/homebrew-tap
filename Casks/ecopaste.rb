@@ -1,21 +1,22 @@
 cask "ecopaste" do
-  arch arm: "aarch64", intel: "x64"
+  arch arm: "arm64", intel: "x64"
 
-  version "1.1.0"
-  sha256 arm:   "cfdeaaeb92c59903db801c0d12901424c8e4f14d6e2bba40a1f83384c3224c1b",
-         intel: "a431d5cc02e63f6172a8da1606ffef16dfb75a30c2e0ba3d928061154742ac0d"
+  version "2.0.0"
+  sha256 arm:   "ab81fae875437fb630cf8a4a61f4c8b747cbd79a718aabfc011c6204a0c306e8",
+         intel: "f81274f14c0939a1c11a97ccc252f4d844a85011a228450a21c8165b2c164b67"
 
-  url "https://github.com/EcoPasteHub/EcoPaste/releases/download/v#{version}/EcoPaste_#{version}_#{arch}.dmg"
+  url "https://github.com/ayangweb/EcoPaste/releases/download/v#{version}/ecopaste-#{version}-macos-#{arch}.dmg"
   name "EcoPaste"
-  desc "Cross-platform clipboard management tool"
-  homepage "https://github.com/EcoPasteHub/EcoPaste"
+  desc "Clipboard manager"
+  homepage "https://github.com/ayangweb/EcoPaste"
 
   livecheck do
     url :url
     strategy :github_latest
   end
 
-  depends_on macos: :big_sur
+  auto_updates true
+  depends_on macos: :ventura
 
   app "EcoPaste.app"
 
@@ -23,6 +24,7 @@ cask "ecopaste" do
     "~/Library/Application Support/com.ayangweb.eco-paste",
     "~/Library/Caches/com.ayangweb.eco-paste",
     "~/Library/Logs/com.ayangweb.eco-paste",
+    "~/Library/Preferences/com.ayangweb.eco-paste.plist",
     "~/Library/WebKit/com.ayangweb.eco-paste",
   ]
 end
