@@ -1,6 +1,6 @@
 cask "cadcraft" do
-  version "0.21.0"
-  sha256  "e5b64321393ae4d2dd3a24c320e57b7d8d4977c0b1b7ec627ee11a4308019c1c"
+  version "0.22.1"
+  sha256  "eeea2d3e6ca219570e6656661748d8bea122ac07d62076bd07cc61c76c0ca2bf"
 
   url "https://github.com/storytold/cadcraft/releases/download/v#{version}/cadcraft-#{version}-macos-universal.dmg"
   name "CADCraft"
