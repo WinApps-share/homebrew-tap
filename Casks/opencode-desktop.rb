@@ -1,9 +1,9 @@
 cask "opencode-desktop" do
   arch arm: "arm64", intel: "x64"
 
-  version "1.19.4"
-  sha256 arm:   "ba0215b5719c2bd774f5dc4976a4952ff5fe7cfc777579ba5d5382cd69397db3",
-         intel: "8b52ffa3a6881f1204bfd8aad16667d0de95c7cfb82530126e68011aecce098a"
+  version "2.6.3"
+  sha256 arm:   "7175c22589602f95d47333b74594f245ef725b405112a17a2d03260c88fd7574",
+         intel: "9800ef55fa4f6e1ec3ce7ffb4e930c29ecd1c767ef200519e712ce0ca2312305"
 
   url "https://github.com/anomalyco/opencode/releases/download/v#{version}/opencode-desktop-mac-#{arch}.dmg"
   name "OpenCode"
@@ -11,14 +11,22 @@ cask "opencode-desktop" do
   homepage "https://opencode.ai/"
 
   livecheck do
-    url "https://github.com/anomalyco/opencode/releases/latest/download/latest.json"
-    strategy :json do |json|
-      json["version"]
+    url :url
+    strategy :github_releases do |releases, _regex|
+      mac_assets = %w[opencode-desktop-mac-arm64.dmg opencode-desktop-mac-x64.dmg]
+      releases.filter_map do |release|
+        next if release["draft"] || release["prerelease"]
+
+        assets = release.fetch("assets", []).map { |asset| asset["name"] }
+        next unless mac_assets.all? { |asset| assets.include?(asset) }
+
+        release["tag_name"]&.[](/\Av?(\d+(?:\.\d+){2})\z/i, 1)
+      end
     end
   end
 
   auto_updates true
-  depends_on macos: :monterey
+  depends_on macos: :ventura
 
   app "OpenCode.app"
 
