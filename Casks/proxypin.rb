@@ -1,6 +1,6 @@
 cask "proxypin" do
-  version "1.4.1"
-  sha256 "bc3efba946c7253b026ab146ce2d5091e6249f0c15d5e096d7019cd2bee2b2ff"
+  version "1.4.2"
+  sha256 "b7031f66b4617593d0e46326308d55ef451b4a308174260ebc33472c0e519f60"
 
   url "https://github.com/wanghongenpin/proxypin/releases/download/v#{version}/proxypin-macos-#{version}.dmg"
   name "ProxyPin"
@@ -12,7 +12,7 @@ cask "proxypin" do
     strategy :github_latest
   end
 
-  depends_on :macos
+  depends_on macos: :monterey
 
   app "ProxyPin.app"
 
