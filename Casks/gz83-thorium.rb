@@ -1,9 +1,9 @@
 cask "gz83-thorium" do
   arch arm: "ARM64", intel: "x64"
 
-  version "M158.0.8127.41"
-  sha256  arm:   "a470ccc26912dbef04c06a9d8dc0100a8da5efdace16d8f14e9bf3ec316ebe30",
-          intel: "22f936bbd16f3b37867f0cba7361a5ff485374836fa70569f5316fa2e93467fd"
+  version "M159.0.8154.74"
+  sha256  arm:   "00b4a218cb6d86129ac8c5e0c3d463d58c3d11d41e29a1c4606da15de0b561e4",
+          intel: "308dea2eabdba80488c0dbdfb79a277fa01778bf1a866ec0669f963294c07cae"
 
   url "https://github.com/gz83/thorium/releases/download/#{version}/Thorium_MacOS_#{arch}.dmg"
   name "Thorium"
