@@ -1,9 +1,9 @@
 cask "musicfree" do
   arch arm: "arm64", intel: "x64"
 
-  version "1.0.1"
-  sha256 arm:   "98aa90972411c453d32ae77057e3d974ffc886f30e3bff754dd6c8cb1e22acf9",
-         intel: "caed9e227e8fb793e1a77ea98d44479eec9acefa37cb52bd573386b9e35d6be6"
+  version "1.0.2"
+  sha256 arm:   "8ee82abe7fb121fdb88c6a13c23ad492805754fd9b05cc9d5e4f47703b2ebc43",
+         intel: "c7452b60aebe6ed4efe4f4b03e1160f8e87e16ab4048e3045efb54188fe2ebd1"
 
   url "https://github.com/maotoumao/MusicFreeDesktop/releases/download/v#{version}/MusicFree-#{version}-darwin-#{arch}.dmg"
   name "MusicFree"
