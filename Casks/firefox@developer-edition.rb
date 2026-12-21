@@ -1,6 +1,6 @@
 cask "firefox@developer-edition" do
-  version "163.0b6"
-  sha256 "9080ca32f756dc14cf33c48bf6c9701e1ee8af29304b74692401f997d8f4bd40"
+  version "163.0b7"
+  sha256 "0bcc8914cba0a470497853b908ca6fc11021586f4130c62d09cefdd7ce7ae441"
 
   url "https://download-installer.cdn.mozilla.net/pub/devedition/releases/#{version}/mac/zh-CN/Firefox%20#{version}.dmg"
   name "Mozilla Firefox Developer Edition"
