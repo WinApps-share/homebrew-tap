@@ -2,8 +2,7 @@ cask "firefox-cn" do
   version "162.0.2"
   sha256 "9ab1b3f1643045c5d41b6f6beae265f001085a869a97e70ca556fa6b574661a7"
 
-  url "https://archive.mozilla.org/pub/firefox/releases/#{version}/mac/zh-CN/Firefox%20#{version}.dmg",
-      verified: "archive.mozilla.org/pub/firefox/releases/"
+  url "https://archive.mozilla.org/pub/firefox/releases/#{version}/mac/zh-CN/Firefox%20#{version}.dmg"
   name "Mozilla Firefox"
   desc "Firefox Web browser"
   homepage "https://www.mozilla.org/firefox/"
