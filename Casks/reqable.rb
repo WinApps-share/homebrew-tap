@@ -5,8 +5,7 @@ cask "reqable" do
   sha256 arm:   "cf17df8695225346a27e0d452251b267dfec4fc830115481673034c3e3a5cb70",
          intel: "698843867acaed2b6c0cf88ce1110fc20118fd57ca736a7b6caf45478f291b6f"
 
-  url "https://github.com/reqable/reqable-app/releases/download/#{version}/reqable-app-macos-#{arch}.dmg",
-      verified: "github.com/reqable/reqable-app/"
+  url "https://github.com/reqable/reqable-app/releases/download/#{version}/reqable-app-macos-#{arch}.dmg"
   name "Reqable"
   desc "Advanced API Debugging Proxy"
   homepage "https://reqable.com/"
