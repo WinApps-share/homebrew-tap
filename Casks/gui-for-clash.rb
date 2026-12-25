@@ -1,9 +1,9 @@
 cask "gui-for-clash" do
   arch arm: "arm64", intel: "amd64"
 
-  version "1.29.0"
-  sha256 arm:   "f7544ca07f2abd61cd812687d5f33ab544bbf105f6cd1ddd6b6c1edd91c750ab",
-         intel: "3e0f96011386cd4abfd0faba27a39ee682583790d6df1fc614888f15088e7d60"
+  version "1.30.0"
+  sha256 arm:   "078a82aab9043f7b546131a4b3b4c0b67dfdbd79b059fae7512bd419d35dec6e",
+         intel: "fb6067cafddef382f04e4abfb5994d6815dfb0c6b9790a3423857c2021f87048"
 
   url "https://github.com/GUI-for-Cores/GUI.for.Clash/releases/download/v#{version}/GUI.for.Clash-darwin-#{arch}.zip"
   name "GUI for Clash"
