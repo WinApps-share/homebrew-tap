@@ -1,9 +1,9 @@
 cask "xterminal" do
   arch arm: "arm64", intel: "x64"
 
-  version "5.8.6"
-  sha256 arm:   "630d55debb85e3cfaad761056adde87b965b16f02f352e63690acab96e4244d2",
-         intel: "5b5c07992e9a22e96715b650e55d1c6d434db58b4c4597877ff87114b053c261"
+  version "5.12.66"
+  sha256 arm:   "0ec03b2da713f309a875294a29786ed8022e6a1f1c5714ac9db2b13efae704d2",
+         intel: "0e8b4ce70368bdf9a1215ac465e0428b3d150c36b2badd9ce4aa9c442b769c22"
 
   url "https://cdn-cn.xterminal.cn/downloads/XTerminal-#{version}-mac-#{arch}.dmg",
       verified: "cdn-cn.xterminal.cn/downloads/"
