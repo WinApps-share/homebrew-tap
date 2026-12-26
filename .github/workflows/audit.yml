@@ -8,7 +8,65 @@ on:
     branches: [main]
 
 jobs:
+  # Do not allocate a scarce macOS runner for a trusted, locally audited
+  # single-commit push. Linux checks the actual Git diff, not optional fields
+  # in the push payload. All uncertain cases fail closed to the normal audit.
+  local-audit-check:
+    if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && !github.event.created && !github.event.deleted && !github.event.forced && contains(github.event.head_commit.message, '[local-audit-pass]') }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      skip: ${{ steps.classify.outputs.skip }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify locally audited commit scope
+        id: classify
+        env:
+          BASE_SHA: ${{ github.event.before }}
+          HEAD_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          echo "skip=false" >> "$GITHUB_OUTPUT"
+
+          # Exactly one non-forced push to existing main, not a merge.
+          jq -e --arg base "$BASE_SHA" --arg head "$HEAD_SHA" '
+            .ref == "refs/heads/main" and .created == false and
+            .deleted == false and .forced == false and
+            .before == $base and .after == $head and
+            (.commits | length) == 1 and .commits[0].id == $head and
+            .head_commit.id == $head
+          ' "$GITHUB_EVENT_PATH" >/dev/null || exit 0
+          [[ "$(git show -s --format=%P "$HEAD_SHA")" == "$BASE_SHA" ]] || exit 0
+          tree="$(git rev-parse "$HEAD_SHA^{tree}")"
+          message="$(git show -s --format=%B "$HEAD_SHA")"
+          grep -Fxq '[local-audit-pass]' <<<"$message" || exit 0
+          grep -Fxq "Local-Audit-Base: $BASE_SHA" <<<"$message" || exit 0
+          grep -Fxq "Local-Audit-Tree: $tree" <<<"$message" || exit 0
+
+          # All changed files must be regular, non-executable manifest files;
+          # no workflow, script, documentation, deletion or type changes.
+          changes="$(mktemp)"
+          trap 'rm -f "$changes"' EXIT
+          git diff --name-status --no-renames -z "$BASE_SHA" "$HEAD_SHA" >"$changes"
+          count=0
+          while IFS= read -r -d '' status && IFS= read -r -d '' file; do
+            [[ "$status" == A || "$status" == M ]] || exit 0
+            [[ "$file" =~ ^(Casks|Formula)/[A-Za-z0-9][A-Za-z0-9@+._-]*\.rb$ ]] || exit 0
+            [[ "$(git ls-tree "$HEAD_SHA" -- "$file")" == "100644 blob "* ]] || exit 0
+            count=$((count + 1))
+          done <"$changes"
+          [[ "$count" -gt 0 ]] || exit 0
+          echo "skip=true" >> "$GITHUB_OUTPUT"
+          echo "Single manifest-only commit was fully validated locally."
+
   audit:
+    needs: local-audit-check
+    if: ${{ !cancelled() && (needs.local-audit-check.result != 'success' || needs.local-audit-check.outputs.skip != 'true') }}
     runs-on: macos-latest
     steps:
       - name: Checkout

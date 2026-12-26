@@ -96,9 +96,19 @@ script/tap validate
 # 校验全部清单；或只做 Ruby 语法和 brew style 的快速校验
 script/tap validate --all
 script/tap validate --quick
+
+# 检查已更新清单的 diff 后，完整校验、单次提交并推送到 main
+script/tap publish
+
+# 在临时测试仓库中验证发布流程和云端跳过条件（不访问 GitHub）
+python3 script/test-local-audit
 ```
 
 `update` 在任何待更新清单已有本地修改时会先退出，避免覆盖手工编辑；完成后可查看 diff，再运行 `script/tap validate`。`validate` 的完整模式与 CI 一致，会执行严格在线审计，因此需要网络；`--quick` 不执行在线审计。校验遇到错误时会继续检查剩余清单，最后汇总失败数量并返回非零状态。
+
+`publish` 只接受与远端 `main` 同步的本地 `main`，且只有未暂存的新增/修改清单（不接受删除、重命名、可执行或符号链接文件、其他文件修改以及预存的提交/暂存内容）。它会再次执行完整的 Ruby 语法、格式与严格在线审计，校验通过并核对文件内容没有变化后才提交一笔带 `[local-audit-pass]` 标记、基准提交和树哈希的提交，然后普通 push（不会 force push）。没有待更新清单时不产生提交。失败时检查提示，校验失败不会提交/推送；若提交已创建但远端推进导致 push 失败，保留本地提交供人工处理，禁止强推。
+
+该标记是可信维护者之间的约定，不是密码学证明；不要手工填写标记或把未经完整审计的提交标为通过。本地校验只覆盖当前机器环境的审计，不等同于安装测试。
 
 脚本需要 Homebrew 通过 `WinApps-share/tap` 加载当前工作区。可以直接在 Homebrew 管理的 tap 仓库中工作，也可以按下文把其他位置的克隆链接过去。
 
@@ -212,6 +222,8 @@ brew create --cask https://example.com/MyApp-1.0.0.dmg \
 - `brew style <formula-or-cask>`
 
 删除清单或仅修改文档时不会执行全量审计。
+
+使用 `script/tap publish` 提交后，只有已有 `main` 的非强制单笔直接推送、标记的基准/树与实际提交一致、且实际 diff 全部为新增/修改的普通 Formula/Cask 清单时，轻量 Linux 作业才允许跳过重复的 macOS 审计。PR、普通推送、多笔推送、合并、删除、脚本/工作流/文档等其他改动以及无法确认的情况，均继续由云端审计。定时自动更新的工作流不变。
 
 建议在 GitHub 分支保护中把该任务设为合并前必需检查；仅有工作流文件并不会自动阻止失败的 PR 合并。
 

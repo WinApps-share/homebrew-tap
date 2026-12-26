@@ -18,6 +18,7 @@ Usage:
   script/tap check [name ...]
   script/tap update [name ...]
   script/tap validate [--all] [--quick] [name ...]
+  script/tap publish
 
 Commands:
   check       Check upstream for newer versions. Checks the whole tap by default.
@@ -25,6 +26,9 @@ Commands:
               touch a manifest that already has local changes.
   validate    Validate changed manifests by default. --all validates the whole tap;
               --quick skips the strict online audit.
+  publish     Fully validate pending manifests, create one locally audited commit,
+              and push it to origin/main. Requires an up-to-date main and no
+              staged or non-manifest changes.
 
 Names can be tokens (for example "obs"), manifest paths, or qualified names such
 as "cask:obs". Set TAP_NAME to override the default tap name.
@@ -285,6 +289,116 @@ cmd_validate() {
   echo "Validated $count manifest(s); all checks passed."
 }
 
+# Capture exactly the unstaged, changed/new manifests and their audited bytes.
+# Reject non-manifest edits, staged changes, removals and symlinks rather than
+# sweeping existing work into an audited commit.
+publish_snapshot() {
+  local output="$1" entry status path hash
+  git status --porcelain=v1 -z --untracked-files=all >"$WORK_DIR/publish-status"
+  : >"$output"
+  while IFS= read -r -d '' entry; do
+    status="${entry:0:2}"
+    path="${entry:3}"
+    [[ "$status" == ' M' || "$status" == '??' ]] ||
+      die "publish only accepts unstaged modified or new manifests: $path ($status)"
+    [[ "$path" =~ ^(Casks|Formula)/[A-Za-z0-9][A-Za-z0-9@+._-]*\.rb$ ]] ||
+      die "publish refuses non-manifest changes: $path"
+    [[ -f "$path" && ! -L "$path" && ! -x "$path" ]] ||
+      die "publish requires regular, non-executable manifest files: $path"
+    hash="$(git hash-object --no-filters -- "$path")"
+    printf '%s\t%s\n' "$path" "$hash" >>"$output"
+  done <"$WORK_DIR/publish-status"
+  sort -o "$output" "$output"
+}
+
+require_publish_base() {
+  local base="$1"
+  [[ "$(git symbolic-ref --quiet --short HEAD)" == main ]] ||
+    die "publish must run on main"
+  [[ "$(git rev-parse HEAD)" == "$base" ]] ||
+    die "HEAD changed during validation; rerun publish"
+  git fetch origin main
+  [[ "$(git rev-parse FETCH_HEAD)" == "$base" ]] ||
+    die "local main is not up to date with origin/main; synchronize first"
+}
+
+cmd_publish() {
+  [[ "$#" -eq 0 ]] || die "publish accepts no arguments (full audit is mandatory)"
+  local base tree snapshot after path hash actual committed commit
+  local targets=()
+  base="$(git rev-parse HEAD)"
+  [[ "$(git symbolic-ref --quiet --short HEAD)" == main ]] ||
+    die "publish must run on main"
+  # Refuse incomplete merges, rebases, or cherry-picks rather than including
+  # their pending changes. No existing staged work belongs to this operation.
+  for path in MERGE_HEAD CHERRY_PICK_HEAD REVERT_HEAD rebase-merge rebase-apply; do
+    [[ ! -e "$(git rev-parse --git-path "$path")" ]] ||
+      die "finish the current Git operation before publishing: $path"
+  done
+  git diff --cached --quiet || die "publish refuses previously staged changes"
+  snapshot="$WORK_DIR/publish-snapshot"
+  after="$WORK_DIR/publish-after"
+  publish_snapshot "$snapshot"
+  if [[ ! -s "$snapshot" ]]; then
+    echo "No pending manifest changes to publish."
+    return
+  fi
+  require_publish_base "$base"
+
+  while IFS=$'\t' read -r path hash; do
+    targets+=("$path")
+  done <"$snapshot"
+  git diff --check
+  cmd_validate "${targets[@]}"
+
+  # Validate the exact bytes that will be committed, not a potentially changed
+  # working tree, and refuse a concurrent push before creating the commit.
+  require_publish_base "$base"
+  git diff --cached --quiet || die "the index changed during validation; refusing to commit"
+  publish_snapshot "$after"
+  cmp -s "$snapshot" "$after" ||
+    die "manifest files or other changes changed during validation; rerun publish"
+
+  # Preview the index in an isolated file so filters and core.filemode cannot
+  # silently alter the validated bytes or file modes.
+  local preview="$WORK_DIR/publish-index"
+  GIT_INDEX_FILE="$preview" git read-tree "$base"
+  GIT_INDEX_FILE="$preview" git add -- "${targets[@]}"
+  while IFS=$'\t' read -r path hash; do
+    actual="$(GIT_INDEX_FILE="$preview" git ls-files --stage -- "$path")"
+    [[ "$actual" == "100644 $hash 0"$'\t'"$path" ]] ||
+      die "Git would stage different bytes or mode than validated: $path"
+  done <"$snapshot"
+  GIT_INDEX_FILE="$preview" git diff --cached --check
+  tree="$(GIT_INDEX_FILE="$preview" git write-tree)"
+  [[ "$tree" != "$(git rev-parse "$base^{tree}")" ]] ||
+    die "no actual manifest changes would be committed"
+
+  # Recheck immediately before staging the audited files in the real index.
+  git diff --cached --quiet || die "the index changed; refusing to commit"
+  publish_snapshot "$after"
+  cmp -s "$snapshot" "$after" ||
+    die "working tree changed; rerun publish"
+  git add -- "${targets[@]}"
+  [[ "$(git write-tree)" == "$tree" ]] ||
+    die "staged tree differs from the audited tree; review the index before retrying"
+  git diff --quiet || die "working tree changed after staging; review before retrying"
+
+  git commit -m "tap: Update locally audited manifests" \
+    -m "[local-audit-pass]" \
+    -m "Local-Audit-Base: $base"$'\n'"Local-Audit-Tree: $tree"
+  commit="$(git rev-parse HEAD)"
+  committed="$(git show -s --format=%P "$commit")"
+  [[ "$committed" == "$base" && "$(git rev-parse "$commit^{tree}")" == "$tree" ]] ||
+    die "commit differs from the audited snapshot; do not push it"
+  [[ -z "$(git status --porcelain=v1 --untracked-files=all)" ]] ||
+    die "working tree was changed by a concurrent operation or Git hook; commit not pushed"
+  # Non-forced push. If main advanced, Git rejects it rather than overwriting
+  # the remote. The local commit remains available for review.
+  git push origin "$commit:refs/heads/main"
+  echo "Published locally audited commit $commit."
+}
+
 main() {
   need_command brew
   need_command git
@@ -307,6 +421,11 @@ main() {
       shift
       ensure_tap_linked
       cmd_validate "$@"
+      ;;
+    publish)
+      shift
+      ensure_tap_linked
+      cmd_publish "$@"
       ;;
     -h|--help|help) usage ;;
     "") usage; exit 1 ;;

@@ -1,0 +1,277 @@
+#!/usr/bin/env python3
+"""Isolated tests of local publish and the exact workflow classification step.
+
+Uses temporary Git repositories and a fake Homebrew for validation; never
+contacts GitHub or downloads packages.
+"""
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import tempfile
+import unittest
+
+ROOT = Path(__file__).resolve().parent.parent
+GATE = subprocess.check_output(
+    [
+        "ruby",
+        "-ryaml",
+        "-e",
+        'puts YAML.load_file(ARGV[0])["jobs"]["local-audit-check"]["steps"].find { |s| s["id"] == "classify" }["run"]',
+        str(ROOT / ".github/workflows/audit.yml"),
+    ],
+    text=True,
+)
+
+FAKE_BREW = r"""#!/bin/bash
+set -eu
+case "$1" in
+  --repository) printf '%s\n' "$TEST_REPO" ;;
+  style) echo style >> "$TEST_LOG" ;;
+  audit)
+    [[ "$2" == --strict && "$3" == --online ]]
+    echo audit >> "$TEST_LOG"
+    if [[ "${MOCK_AUDIT_MUTATE:-}" == yes ]]; then
+      printf '\n# concurrent edit\n' >> "$TEST_REPO/Casks/sample.rb"
+    fi
+    [[ "${MOCK_AUDIT_FAIL:-}" != yes ]]
+    ;;
+  *) exit 1 ;;
+esac
+"""
+
+
+class LocalAuditTest(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory(prefix="tap-local-audit-test-")
+        self.addCleanup(self.temp.cleanup)
+        self.root = Path(self.temp.name)
+        self.repo = self.root / "checkout"
+        self.remote = self.root / "remote.git"
+        self.repo.mkdir()
+        (self.repo / "script").mkdir()
+        (self.repo / "Casks").mkdir()
+        (self.repo / "Formula").mkdir()
+        self.manifest = self.repo / "Casks/sample.rb"
+        self.manifest.write_text("# version 1\n")
+        shutil.copy2(ROOT / "script/tap", self.repo / "script/tap")
+        self.git("init", "-q", "-b", "main")
+        for key, value in (
+            ("user.name", "Tap test"),
+            ("user.email", "tap-test@example.invalid"),
+            ("commit.gpgsign", "false"),
+            ("core.hooksPath", str(self.root / "no-hooks")),
+        ):
+            self.git("config", key, value)
+        self.git("add", ".")
+        self.git("commit", "-qm", "test baseline")
+        subprocess.run(["git", "init", "-q", "--bare", str(self.remote)], check=True)
+        self.git("remote", "add", "origin", str(self.remote))
+        self.git("push", "-qu", "origin", "main")
+        self.base = self.git("rev-parse", "HEAD")
+        bins = self.root / "bin"
+        bins.mkdir()
+        fake = bins / "brew"
+        fake.write_text(FAKE_BREW)
+        fake.chmod(0o755)
+        self.log = self.root / "brew.log"
+        self.env = {
+            **os.environ,
+            "PATH": f"{bins}:{os.environ['PATH']}",
+            "TEST_REPO": str(self.repo.resolve()),
+            "TEST_LOG": str(self.log),
+        }
+
+    def git(self, *args):
+        return subprocess.check_output(
+            ["git", *args], cwd=self.repo, text=True, stderr=subprocess.STDOUT
+        ).strip()
+
+    def publish(self, *args, **env):
+        return subprocess.run(
+            ["script/tap", "publish", *args],
+            cwd=self.repo,
+            env={**self.env, **env},
+            text=True,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT,
+        )
+
+    def edit(self):
+        self.manifest.write_text("# version 2\n")
+
+    def assert_unpublished(self, result, message):
+        self.assertNotEqual(result.returncode, 0, result.stdout)
+        self.assertIn(message, result.stdout)
+        self.assertEqual(self.git("rev-parse", "HEAD"), self.base)
+        self.assertEqual(self.git("ls-remote", "origin", "refs/heads/main").split()[0], self.base)
+
+    def classify(self, base, head, **overrides):
+        event = {
+            "ref": "refs/heads/main",
+            "created": False,
+            "deleted": False,
+            "forced": False,
+            "before": base,
+            "after": head,
+            "commits": [{"id": head}],
+            "head_commit": {"id": head},
+            **overrides,
+        }
+        event_path = self.root / "event.json"
+        event_path.write_text(json.dumps(event))
+        output = self.root / "github-output"
+        output.write_text("")
+        result = subprocess.run(
+            ["bash", "-c", GATE],
+            cwd=self.repo,
+            env={
+                **os.environ,
+                "BASE_SHA": base,
+                "HEAD_SHA": head,
+                "GITHUB_EVENT_PATH": str(event_path),
+                "GITHUB_OUTPUT": str(output),
+            },
+            text=True,
+            capture_output=True,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        return output.read_text().splitlines()[-1] == "skip=true"
+
+    def synthetic_commit(self, marker=True, base_override=None, tree_override=None):
+        self.git("add", "-A")
+        tree = self.git("write-tree")
+        base = self.git("rev-parse", "HEAD")
+        args = ["commit", "-qm", "test synthetic change"]
+        if marker:
+            args += [
+                "-m",
+                "[local-audit-pass]",
+                "-m",
+                "Local-Audit-Base: " + (base_override or base) + "\n"
+                "Local-Audit-Tree: " + (tree_override or tree),
+            ]
+        self.git(*args)
+        return self.git("rev-parse", "HEAD")
+
+    def test_publish_success_and_gate(self):
+        self.edit()
+        result = self.publish()
+        self.assertEqual(result.returncode, 0, result.stdout)
+        self.assertEqual(self.log.read_text().splitlines(), ["style", "audit"])
+        head = self.git("rev-parse", "HEAD")
+        self.assertNotEqual(head, self.base)
+        self.assertEqual(self.git("rev-parse", "HEAD^"), self.base)
+        self.assertEqual(self.git("ls-remote", "origin", "refs/heads/main").split()[0], head)
+        self.assertEqual(self.git("status", "--porcelain"), "")
+        self.assertTrue(self.classify(self.base, head))
+        for overrides in (
+            {"forced": True},
+            {"created": True},
+            {"deleted": True},
+            {"ref": "refs/heads/other"},
+            {"commits": [{"id": self.base}, {"id": head}]},
+            {"head_commit": {"id": self.base}},
+        ):
+            with self.subTest(overrides=overrides):
+                self.assertFalse(self.classify(self.base, head, **overrides))
+
+    def test_validation_failure(self):
+        self.edit()
+        self.assert_unpublished(self.publish(MOCK_AUDIT_FAIL="yes"), "Validation failed")
+        self.assertEqual(self.git("status", "--short").strip(), "M Casks/sample.rb")
+
+    def test_changed_during_validation(self):
+        self.edit()
+        self.assert_unpublished(self.publish(MOCK_AUDIT_MUTATE="yes"), "changed during validation")
+
+    def test_unrelated_change(self):
+        self.edit()
+        (self.repo / "README.md").write_text("other work\n")
+        self.assert_unpublished(self.publish(), "non-manifest")
+
+    def test_staged_change(self):
+        self.edit()
+        self.git("add", "Casks/sample.rb")
+        self.assert_unpublished(self.publish(), "staged changes")
+
+    def test_deleted_manifest(self):
+        self.manifest.unlink()
+        self.assert_unpublished(self.publish(), "unstaged modified or new manifests")
+
+    def test_symlink(self):
+        (self.repo / "Casks/link.rb").symlink_to(self.manifest)
+        self.assert_unpublished(self.publish(), "regular, non-executable")
+
+    def test_no_changes_and_reject_quick(self):
+        result = self.publish()
+        self.assertEqual(result.returncode, 0, result.stdout)
+        self.assertIn("No pending manifest", result.stdout)
+        self.assert_unpublished(self.publish("--quick"), "full audit is mandatory")
+
+    def test_new_manifest(self):
+        (self.repo / "Formula/new.rb").write_text("# formula\n")
+        result = self.publish()
+        self.assertEqual(result.returncode, 0, result.stdout)
+        self.assertTrue(self.classify(self.base, self.git("rev-parse", "HEAD")))
+
+    def test_gate_ordinary_commit(self):
+        self.edit()
+        head = self.synthetic_commit(marker=False)
+        self.assertFalse(self.classify(self.base, head))
+
+    def test_gate_mismatched_tree_or_base(self):
+        self.edit()
+        head = self.synthetic_commit(tree_override="0" * 40)
+        self.assertFalse(self.classify(self.base, head))
+
+    def test_gate_mismatched_base(self):
+        self.edit()
+        head = self.synthetic_commit(base_override="0" * 40)
+        self.assertFalse(self.classify(self.base, head))
+
+    def test_ahead_local_commit_is_not_pushed(self):
+        self.edit()
+        ahead = self.synthetic_commit(marker=False)
+        self.manifest.write_text("# version 3\n")
+        result = self.publish()
+        self.assertNotEqual(result.returncode, 0, result.stdout)
+        self.assertIn("local main is not up to date", result.stdout)
+        self.assertEqual(self.git("rev-parse", "HEAD"), ahead)
+        self.assertEqual(self.git("ls-remote", "origin", "refs/heads/main").split()[0], self.base)
+
+    def test_gate_symlink(self):
+        self.manifest.unlink()
+        self.manifest.symlink_to("nonexistent.rb")
+        head = self.synthetic_commit()
+        self.assertFalse(self.classify(self.base, head))
+
+    def test_gate_mixed_diff(self):
+        self.edit()
+        (self.repo / "README.md").write_text("other work\n")
+        head = self.synthetic_commit()
+        self.assertFalse(self.classify(self.base, head))
+
+    def test_gate_script_change(self):
+        self.edit()
+        with (self.repo / "script/tap").open("a") as file:
+            file.write("\n# changed script\n")
+        head = self.synthetic_commit()
+        self.assertFalse(self.classify(self.base, head))
+
+    def test_gate_deletion(self):
+        self.manifest.unlink()
+        head = self.synthetic_commit()
+        self.assertFalse(self.classify(self.base, head))
+
+    def test_gate_two_commits(self):
+        self.edit()
+        self.synthetic_commit()
+        self.manifest.write_text("# version 3\n")
+        head = self.synthetic_commit()
+        self.assertFalse(self.classify(self.base, head))
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)
