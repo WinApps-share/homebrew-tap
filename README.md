@@ -74,7 +74,7 @@ brew untap WinApps-share/tap
 ├── Casks/              # Cask：预编译的 macOS 应用或安装包
 └── .github/workflows/
     ├── audit.yml       # push/PR 时检查本次变更的清单
-    └── auto-update.yml # 每 12 小时检查并提交上游版本更新
+    └── auto-update.yml # 每天北京时间 09:17 检查并提交上游版本更新
 ```
 
 ## 本地开发与测试
@@ -223,13 +223,13 @@ brew create --cask https://example.com/MyApp-1.0.0.dmg \
 
 删除清单或仅修改文档时不会执行全量审计。
 
-使用 `script/tap publish` 提交后，只有已有 `main` 的非强制单笔直接推送、标记的基准/树与实际提交一致、且实际 diff 全部为新增/修改的普通 Formula/Cask 清单时，轻量 Linux 作业才允许跳过重复的 macOS 审计。PR、普通推送、多笔推送、合并、删除、脚本/工作流/文档等其他改动以及无法确认的情况，均继续由云端审计。定时自动更新的工作流不变。
+使用 `script/tap publish` 提交后，只有已有 `main` 的非强制单笔直接推送、标记的基准/树与实际提交一致、且实际 diff 全部为新增/修改的普通 Formula/Cask 清单时，轻量 Linux 作业才允许跳过重复的 macOS 审计。PR、普通推送、多笔推送、合并、删除、脚本/工作流/文档等其他改动以及无法确认的情况，均继续由云端审计。定时自动更新的工作流不受本地标记影响。
 
 建议在 GitHub 分支保护中把该任务设为合并前必需检查；仅有工作流文件并不会自动阻止失败的 PR 合并。
 
 ### `auto-update.yml`
 
-每 12 小时以及手动触发时执行：
+每天北京时间 09:17（UTC 01:17）以及手动触发时执行，作为本地更新的兜底：
 
 1. `brew livecheck` 找出落后于上游的 Formula/Cask；
 2. 将探测到的新版本显式传给 `brew bump-cask-pr --write-only` 或 `brew bump-formula-pr --write-only`；

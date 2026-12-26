@@ -1,10 +1,10 @@
-# 每 12 小时通过 livecheck 检查上游版本；若有更新，则更新 version / sha256，
+# 每天通过 livecheck 检查上游版本，作为本地更新的兜底；若有更新，则更新 version / sha256，
 # 每个软件单独提交并直接推送到 main。无更新时不产生提交。
 name: auto-update
 
 on:
   schedule:
-    - cron: "0 */12 * * *" # 每 12 小时一次（整点）
+    - cron: "17 1 * * *" # 每天北京时间 09:17（UTC 01:17，避开整点）
   workflow_dispatch: # 支持手动触发一次
 
 permissions:
