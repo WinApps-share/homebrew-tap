@@ -1,8 +1,8 @@
 cask "vmware-fusion" do
-  version "26H1u1,25689522"
-  sha256 "df1911f8de651818a43c20ca1054403da7e39534f15a2e0e0f9d41ffcf728ab8"
+  version "26H2,25993742"
+  sha256 "39de2d6d9cc20e5707553dded6c36dfed9b8984e5bc0bbaa2e2ae872560b0934"
 
-  url "https://archive.org/download/vmwareworkstationarchive/Fusion/26H1/VMware-Fusion-#{version.csv.first}-#{version.csv.second}_universal.dmg"
+  url "https://archive.org/download/vmwareworkstationarchive/Fusion/26H2/VMware-Fusion-#{version.csv.first}-#{version.csv.second}_universal.dmg"
   name "VMware Fusion"
   desc "Create, manage, and run virtual machines"
   homepage "https://www.vmware.com/products/desktop-hypervisor/workstation-and-fusion"
