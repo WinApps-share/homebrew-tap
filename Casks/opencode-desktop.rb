@@ -1,9 +1,9 @@
 cask "opencode-desktop" do
   arch arm: "arm64", intel: "x64"
 
-  version "2.6.7"
-  sha256 arm:   "b2a4ae8edd7df5692b5a5550aed2f7fd7307be54ec7cff7daf91d3514c3afdb6",
-         intel: "e0cbd668d3f36ae31fb0d74107ea8edbb35def100cf58041bb19ae0a55ac0541"
+  version "2.7.0"
+  sha256 arm:   "13206f01848cc72b965d19f7ff93077053b34da128ca3336637c99cdcbf37ab1",
+         intel: "9918b1e59f8ecbe65948eeff0ae137476213b443b716a531baa19f88e6008126"
 
   url "https://github.com/anomalyco/opencode/releases/download/v#{version}/opencode-desktop-mac-#{arch}.dmg"
   name "OpenCode"
