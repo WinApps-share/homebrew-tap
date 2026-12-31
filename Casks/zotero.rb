@@ -1,6 +1,6 @@
 cask "zotero" do
-  version "11.0"
-  sha256 "5f9adda3cbaa0685713d7408a03328aa5395b6e61e4dfa7c0553e82764574b22"
+  version "11.0.1"
+  sha256 "defcef3294f252205126d68114362404bcfa882cf9ffa81b5cc23578af8c1487"
 
   url "https://download.zotero.org/client/release/#{version}/Zotero-#{version}.dmg"
   name "Zotero"

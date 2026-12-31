@@ -1,9 +1,9 @@
 cask "ecopaste" do
   arch arm: "arm64", intel: "x64"
 
-  version "2.4.1"
-  sha256 arm:   "7daffeef3a891ffcffe8833d298409f2e683789b4bb32601120e6c4de0b89ec4",
-         intel: "751a42aa8a42093cfde8d85ed1a37ce0cdf7726e856831c944e45d1dde19b8af"
+  version "2.4.2"
+  sha256 arm:   "a95ce54c0bf7cb670e6745b5326dd2682fc52fd3c42cf94eb06b6623c9439fd2",
+         intel: "c336ff8f5b6ba85d7cb4159e45aabd53ec38c121dc09ffce20cfec602c283346"
 
   url "https://github.com/ayangweb/EcoPaste/releases/download/v#{version}/ecopaste-#{version}-macos-#{arch}.dmg"
   name "EcoPaste"
