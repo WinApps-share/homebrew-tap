@@ -1,9 +1,9 @@
 cask "gopeed-app" do
   arch arm: "arm64", intel: "amd64"
 
-  version "2.0.0"
-  sha256 arm:   "f82fc70fbbe7c36079d4a43a5f0a2f17345e5f3a55a4a2a7c6ac5964551c2ffd",
-         intel: "8a248934f3a432cc42a2c3c56eaf76950d5f3c287f37b32d2a5725722a3c6165"
+  version "2.1.0"
+  sha256 arm:   "be0212ec5e2be612f42f3cc537c4d2364ec16332d0a76b2941f8fe378c8f7cdc",
+         intel: "e850c92407072beb75ea45b481407eb60f21c34f54ef4aadffe98a7e12b84aee"
 
   url "https://github.com/GopeedLab/gopeed/releases/download/v#{version}/Gopeed-v#{version}-macos-#{arch}.dmg"
   name "Gopeed"
