@@ -1,9 +1,9 @@
 cask "lx-music" do
   arch arm: "arm64", intel: "x64"
 
-  version "2.12.7"
-  sha256 arm:   "410fd4abd3a2f8fbabfe1dc31ca802b53fca50b65d4e78ce9ca4cbe6b04dad3d",
-         intel: "9ce41421b72481a86262cb50b3aefbd4353078f4a0f36956ee86754c92d819c7"
+  version "2.12.8"
+  sha256 arm:   "a4b131a9c26cb24ae05cff02fa69b2134debb7281560c3c96414b6385802915d",
+         intel: "e8b3f369ce852ab911e048bd0f3fc463f02965d971610ece5434bbedda3383ca"
 
   url "https://github.com/lyswhut/lx-music-desktop/releases/download/v#{version}/lx-music-desktop-#{version}-#{arch}.dmg"
   name "LX Music Assistant Desktop Edition"
@@ -17,7 +17,7 @@ cask "lx-music" do
   end
 
   auto_updates true
-  depends_on macos: :monterey
+  depends_on macos: :ventura
 
   app "lx-music-desktop.app"
 

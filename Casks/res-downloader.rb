@@ -1,8 +1,8 @@
 cask "res-downloader" do
-  version "3.1.3"
-  sha256 "4f371274a3318445d300332603fc95c89c0632498a186bb3b06eeb77ef7e413b"
+  version "4.0.0"
+  sha256 "824ad1093d9adf1505f749476f4e4f6e902e9f874f23ca8bb6d794c71aac1ba3"
 
-  url "https://github.com/putyy/res-downloader/releases/download/#{version}/res-downloader_#{version}_mac.dmg"
+  url "https://github.com/putyy/res-downloader/releases/download/#{version}/res-downloader_#{version}_mac_universal.dmg"
   name "Res Downloader"
   desc "视频号、小程序、抖音、快手、小红书、直播流、m3u8、酷狗、QQ音乐等常见网络资源下载工具"
   homepage "https://github.com/putyy/res-downloader"
@@ -12,7 +12,7 @@ cask "res-downloader" do
     strategy :github_latest
   end
 
-  depends_on macos: :big_sur
+  depends_on macos: :monterey
 
   app "res-downloader.app"
 
